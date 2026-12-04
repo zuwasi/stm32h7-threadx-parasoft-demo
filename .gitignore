@@ -1,0 +1,25 @@
+# Build outputs
+build/
+firmware/build/
+
+# Parasoft workspace data
+host_tests/.cpptest/
+host_tests/.parasoft.dat/
+host_tests/.vs/
+host_tests/AppCore/build/
+*.vcxproj.user
+reports/
+
+# Parasoft DTP credential (kept local, never committed)
+parasoft/dtp_password.txt
+parasoft/local.settings.properties
+
+# SBOM output
+sbom/
+outputs/
+
+# Local scratch
+.scratch/
+
+# Stray cpptestcli reports dropped at the repo root
+/report*.xml

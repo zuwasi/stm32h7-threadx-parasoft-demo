@@ -1,0 +1,61 @@
+name: ci
+
+# Pipeline for the Skapion demo:
+#   build firmware (ARM GCC) -> QEMU smoke run ->
+#   Parasoft static analysis + unit tests + coverage ->
+#   SBOMator SBOM + CVE scan -> publish everything to Nexus OSS.
+#
+# Parasoft C/C++test Professional and the local DTP license server run on the
+# self-hosted runner machine, so this workflow targets [self-hosted].
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pipeline:
+    runs-on: [self-hosted, windows]
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build firmware and run QEMU smoke test
+        shell: cmd
+        run: wsl bash ci/build.sh
+
+      - name: Parasoft static analysis (MISRA C 2023)
+        shell: cmd
+        env:
+          PARASOFT_DTP_PASSWORD: ${{ secrets.DTP_PASSWORD }}
+        run: parasoft\run_static_analysis.bat
+
+      - name: Parasoft unit tests + coverage
+        shell: cmd
+        env:
+          PARASOFT_DTP_PASSWORD: ${{ secrets.DTP_PASSWORD }}
+        run: parasoft\run_unit_tests.bat
+
+      - name: SBOMator SBOM + CVE scan
+        shell: cmd
+        run: wsl bash ci/run_sbom.sh
+
+      - name: Publish artifacts to Nexus OSS
+        shell: cmd
+        env:
+          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
+        run: |
+          set WSLENV=NEXUS_PASSWORD/u
+          wsl bash ci/push_nexus.sh
+
+      - name: Upload reports as workflow artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: demo-reports
+          path: |
+            reports/static/report.html
+            reports/unit_tests/report.html
+            sbom/
