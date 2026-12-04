@@ -7,6 +7,13 @@
 #   make clean
 #
 # Requires arm-none-eabi-gcc on PATH (xPack GNU Arm Embedded or equivalent).
+# Fall back to the local xPack install when it is not on PATH (WSL demo machine).
+ifeq ($(shell command -v arm-none-eabi-gcc 2>/dev/null),)
+  XPACK_BIN := $(firstword $(wildcard $(HOME)/tmp/armgcc/xpack-arm-none-eabi-gcc-*/bin))
+  ifneq ($(XPACK_BIN),)
+    export PATH := $(XPACK_BIN):$(PATH)
+  endif
+endif
 
 TOOLCHAIN ?= arm-none-eabi-
 CC      := $(TOOLCHAIN)gcc
@@ -64,7 +71,7 @@ $(BUILD)/%.o: %.S
 
 run: qemu
 	qemu-system-arm -M mps2-an500 -cpu cortex-m7 -nographic \
-	    -kernel $(BUILD)/firmware.elf -semihosting
+	    -kernel build/qemu/firmware.elf -semihosting
 
 clean:
 	rm -rf build
