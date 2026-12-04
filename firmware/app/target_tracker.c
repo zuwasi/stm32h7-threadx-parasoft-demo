@@ -51,8 +51,8 @@ void track_update(track_t *t, float x, float y, uint32_t now_ms)
     /*
      * DEMO FINDING 2 (intentional, see docs/DEMO_FINDINGS.md):
      * The quality field is never written. After track_init + track_update
-     * the caller still reads uninitialized memory. Static analysis flags
-     * the uninitialized member; a unit test asserting quality in [0,1]
+     * the caller still reads uninitialized memory. The MISRA C 2023 run
+     * does not flag this defect; a unit test asserting quality in [0,1]
      * fails.
      */
     if (t != NULL)

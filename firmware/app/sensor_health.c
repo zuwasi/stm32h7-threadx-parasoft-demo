@@ -12,8 +12,8 @@
  * DEMO FINDING 1 (intentional, see docs/DEMO_FINDINGS.md):
  * The value is compared through unsigned casts, so a negative reading
  * wraps into a huge unsigned number and passes the upper-bound check.
- * Static analysis flags the conversion (MISRA C 2023 Rule 10.4 /
- * CERT NUM12-C); a unit test on a negative value exposes the bug.
+ * The MISRA C 2023 run does not flag this defect; a unit test on a
+ * negative value exposes it.
  */
 sensor_status_t sensor_check_range(int32_t value, int32_t min, int32_t max)
 {

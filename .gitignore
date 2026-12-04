@@ -8,6 +8,10 @@ host_tests/.parasoft.dat/
 host_tests/.vs/
 host_tests/AppCore/build/
 *.vcxproj.user
+
+# MSVC incremental-build artifacts (change on every test build)
+host_tests/AppCore/vc140.idb
+host_tests/AppCore/vc140.pdb
 reports/
 
 # Parasoft DTP credential (kept local, never committed)

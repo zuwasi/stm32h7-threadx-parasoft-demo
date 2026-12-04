@@ -53,9 +53,8 @@ threat_level_t threat_evaluate(float distance_m, float closing_speed_mps,
 /*
  * DEMO FINDING 3 (intentional, see docs/DEMO_FINDINGS.md):
  * The division is unguarded. A zero or negative closing speed produces
- * infinity or a negative time-to-closest. Static analysis flags the
- * unchecked divisor (CERT FLP32-C / MISRA C 2023); a unit test with a
- * zero closing speed exposes the defect.
+ * infinity or a negative time-to-closest. The MISRA C 2023 run does not
+ * flag this defect; a unit test with a zero closing speed exposes it.
  */
 float threat_time_to_closest(float distance_m, float closing_speed_mps)
 {
