@@ -19,6 +19,10 @@ jobs:
     runs-on: [self-hosted, windows]
     timeout-minutes: 45
     steps:
+      - name: Put Git on PATH (checkout needs it for a real .git)
+        shell: cmd
+        run: echo PATH=C:\Git-Portable\cmd>> "%GITHUB_ENV%"
+
       - name: Check out repository
         uses: actions/checkout@v4
 

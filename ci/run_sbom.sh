@@ -25,14 +25,23 @@ mkdir -p "$OUT"
 rm -rf host_tests/.cpptest
 
 echo "== SBOMator source scan of the repository =="
+# CI runs on the Windows self-hosted runner and checks out the tree with Git
+# for Windows, so this stays a git repository there; when a checkout has no
+# .git (or the script runs on a plain copy), scan the folder instead so the
+# SBOM step never blocks the pipeline.
+SOURCE_TYPE=local_git
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  SOURCE_TYPE=local_folder
+  echo "NOTE: not a git repository here; falling back to --source-type local_folder"
+fi
 if [ "${SBOMATOR_CLI##*.}" = "py" ]; then
   "$PYTHON" "$SBOMATOR_CLI" . \
-    --source-type local_git \
+    --source-type "$SOURCE_TYPE" \
     --manufacturer "Engineering Software Lab (ESL)" \
     -o "$OUT/demo-source-sbom.json"
 else
   "$SBOMATOR_CLI" . \
-    --source-type local_git \
+    --source-type "$SOURCE_TYPE" \
     --manufacturer "Engineering Software Lab (ESL)" \
     -o "$OUT/demo-source-sbom.json"
 fi

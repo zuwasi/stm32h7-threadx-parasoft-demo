@@ -13,6 +13,12 @@ set ROOT=%~dp0..
 if not "%~1"=="" set ROOT=%~1
 set CPPTEST="C:\Program Files\Parasoft\C++test for Visual Studio (x86_64)\10.7\cpptestcli.exe"
 
+if not exist %CPPTEST% (
+  echo ERROR: Parasoft C++test not found at %CPPTEST%.
+  echo Install C++test for Visual Studio 10.7 on this machine before running CI.
+  exit /b 1
+)
+
 set DTP_PW=%PARASOFT_DTP_PASSWORD%
 if "%DTP_PW%"=="" if exist "%ROOT%\parasoft\dtp_password.txt" set /p DTP_PW=<"%ROOT%\parasoft\dtp_password.txt"
 if "%DTP_PW%"=="" (
@@ -34,6 +40,11 @@ cd /d "%ROOT%"
   -solution host_tests\SkapionDemo.sln ^
   -localsettings parasoft\local.settings.properties ^
   -report reports\unit_tests\report.html
+
+if errorlevel 1 (
+  echo ERROR: cpptestcli exited with a nonzero code; see the output above.
+  exit /b 1
+)
 
 del parasoft\local.settings.properties
 echo.
