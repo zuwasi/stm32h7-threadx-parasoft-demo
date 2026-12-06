@@ -21,7 +21,7 @@ jobs:
     steps:
       - name: Put Git on PATH (checkout needs it for a real .git)
         shell: cmd
-        run: echo PATH=C:\Git-Portable\cmd>> "%GITHUB_ENV%"
+        run: echo PATH=C:\Git-Portable\cmd;%PATH%>> "%GITHUB_ENV%"
 
       - name: Check out repository
         uses: actions/checkout@v4
