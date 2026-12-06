@@ -26,10 +26,10 @@ upload build/stm32h743/firmware.elf  firmware/stm32h743/firmware.elf
 
 # SBOMs and reports (if present)
 for f in sbom/*.json sbom/*.html; do
-  [ -f "$f" ] && upload "$f" "sbom/$(basename "$f")"
+  [ -f "$f" ] && upload "$f" "sbom/$(basename "$f")" || true
 done
 for f in reports/static/report.html reports/unit_tests/report.html; do
-  [ -f "$f" ] && upload "$f" "reports/$(basename "$(dirname "$f")")-$(basename "$f")"
+  [ -f "$f" ] && upload "$f" "reports/$(basename "$(dirname "$f")")-$(basename "$f")" || true
 done
 
 echo "All artifacts uploaded to Nexus under $REPO/$VERSION/"

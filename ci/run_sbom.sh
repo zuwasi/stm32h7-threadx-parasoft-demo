@@ -5,12 +5,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SBOMATOR_CLI="${SBOMATOR_CLI:-/mnt/c/1.4.14.04/cli-only/esl_sbomator_cli.py}"
+SBOMATOR_CLI="${SBOMATOR_CLI:-/mnt/c/sbomator/dist-linux/esl-sbomator/esl-sbomator-cli}"
 PYTHON="${PYTHON:-python3}"
-if ! "$PYTHON" -c "import cyclonedx" >/dev/null 2>&1; then
-  for v in "$HOME"/.venvs/sbomator/bin/python; do
-    [ -x "$v" ] && PYTHON="$v" && break
-  done
+if [ ! -x "$SBOMATOR_CLI" ]; then
+  # Fall back to the Python CLI from the SBOMator repository checkout.
+  SBOMATOR_CLI=/mnt/c/sbomator/cli-only/esl_sbomator_cli.py
+  if ! "$PYTHON" -c "import cyclonedx" >/dev/null 2>&1; then
+    for v in "$HOME"/.venvs/sbomator/bin/python; do
+      [ -x "$v" ] && PYTHON="$v" && break
+    done
+  fi
 fi
 OUT=sbom
 mkdir -p "$OUT"
@@ -21,10 +25,17 @@ mkdir -p "$OUT"
 rm -rf host_tests/.cpptest
 
 echo "== SBOMator source scan of the repository =="
-"$PYTHON" "$SBOMATOR_CLI" . \
-  --source-type local_git \
-  --manufacturer "Engineering Software Lab (ESL)" \
-  -o "$OUT/demo-source-sbom.json"
+if [ "${SBOMATOR_CLI##*.}" = "py" ]; then
+  "$PYTHON" "$SBOMATOR_CLI" . \
+    --source-type local_git \
+    --manufacturer "Engineering Software Lab (ESL)" \
+    -o "$OUT/demo-source-sbom.json"
+else
+  "$SBOMATOR_CLI" . \
+    --source-type local_git \
+    --manufacturer "Engineering Software Lab (ESL)" \
+    -o "$OUT/demo-source-sbom.json"
+fi
 
 echo "== SBOM outputs =="
 ls -la "$OUT"
