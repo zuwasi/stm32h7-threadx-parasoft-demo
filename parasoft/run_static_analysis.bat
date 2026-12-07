@@ -32,8 +32,13 @@ cd /d "%ROOT%"
 >> parasoft\local.settings.properties echo license.network.url=https://localhost:8443
 >> parasoft\local.settings.properties echo license.network.use.specified.server=true
 >> parasoft\local.settings.properties echo license.network.auth.enabled=true
->> parasoft\local.settings.properties echo license.network.user=admin
+>> parasoft\local.settings.properties echo license.network.user=skapion-demo
 >> parasoft\local.settings.properties echo license.network.password=%DTP_PW%
+>> parasoft\local.settings.properties echo dtp.url=https://localhost:8443
+>> parasoft\local.settings.properties echo dtp.user=skapion-demo
+>> parasoft\local.settings.properties echo dtp.password=%DTP_PW%
+>> parasoft\local.settings.properties echo dtp.project=SkapionDemo
+>> parasoft\local.settings.properties echo report.dtp.publish=true
 
 %CPPTEST% ^
   -config "builtin://MISRA C 2023 (MISRA C 2012)" ^
