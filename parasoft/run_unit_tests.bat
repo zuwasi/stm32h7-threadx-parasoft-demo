@@ -34,11 +34,12 @@ cd /d "%ROOT%"
 >> parasoft\local.settings.properties echo license.network.auth.enabled=true
 >> parasoft\local.settings.properties echo license.network.user=skapion-demo
 >> parasoft\local.settings.properties echo license.network.password=%DTP_PW%
+>> parasoft\local.settings.properties echo cpptest.license.network.edition=custom_edition
+>> parasoft\local.settings.properties echo cpptest.license.custom_edition_features=C++test,Static Analysis,Flow Analysis,Unit Test,Coverage,Automation,DTP Publish,Desktop Command Line,AUTOSAR Rules,CWE Rules,DISA STIG Rules,HIC++ Rules,JSF Rules,MISRA Rules,MISRA C 2012 Rules,MISRA C++ 2023 Rules,OWASP Rules,Security Rules,SEI CERT C Rules,SEI CERT C++ Rules,Code Dependency Export,LLM Integration,Rust Extension
 >> parasoft\local.settings.properties echo dtp.url=https://localhost:8443
 >> parasoft\local.settings.properties echo dtp.user=skapion-demo
 >> parasoft\local.settings.properties echo dtp.password=%DTP_PW%
 >> parasoft\local.settings.properties echo dtp.project=SkapionDemo
->> parasoft\local.settings.properties echo report.dtp.publish=true
 
 %CPPTEST% ^
   -config "builtin://Run Unit Tests" ^
@@ -50,6 +51,14 @@ if errorlevel 1 (
   echo ERROR: cpptestcli exited with a nonzero code; see the output above.
   exit /b 1
 )
+
+REM Publish the report to DTP through the Data Collector REST API.
+curl -skf -u skapion-demo:%DTP_PW% -X POST -F "file=@reports/unit_tests/report.xml" "https://localhost:8082/api/v2/dataCollector"
+if errorlevel 1 (
+  echo ERROR: uploading the report to the DTP Data Collector failed.
+  exit /b 1
+)
+echo Report published to DTP.
 
 del parasoft\local.settings.properties
 echo.

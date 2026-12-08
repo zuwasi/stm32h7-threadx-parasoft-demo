@@ -27,3 +27,4 @@ outputs/
 
 # Stray cpptestcli reports dropped at the repo root
 /report*.xml
+c++test_static_problems.txt
