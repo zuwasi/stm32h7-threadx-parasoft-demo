@@ -18,6 +18,9 @@
  * virtual machine runs with -semihosting.
  */
 #define SEMIHOST_SYS_WRITE0 (0x04U)
+/* Extended exit: reason + subcode, so QEMU reports a proper exit code. */
+#define SEMIHOST_SYS_EXIT_EXTENDED (0x20U)
+#define SEMIHOST_ADP_STOPPED_APPLICATION_EXIT (0x20026U)
 
 static int32_t semihost_call(uint32_t operation, void *argument)
 {
@@ -113,6 +116,20 @@ void bsp_log(const char *format, ...)
     semihost_call(SEMIHOST_SYS_WRITE0, buffer);
 }
 
+void bsp_exit(int status)
+{
+    /* SYS_EXIT_EXTENDED with ADP_Stopped_ApplicationExit makes QEMU
+       terminate with exit code 0. */
+    uint32_t block[2];
+    block[0] = SEMIHOST_ADP_STOPPED_APPLICATION_EXIT;
+    block[1] = (uint32_t)status;
+    (void)semihost_call(SEMIHOST_SYS_EXIT_EXTENDED, block);
+    for (;;)
+    {
+        /* not reached when semihosting is active */
+    }
+}
+
 #else /* real boards: debug UART (build-checked for STM32H743 Nucleo) */
 
 #define USART3_BASE 0x40004800UL
@@ -125,6 +142,12 @@ void bsp_log(const char *format, ...)
     /* Real-board logging goes to USART3 (Nucleo-H743ZI ST-Link VCP).
        Kept minimal here; the QEMU path above is what the demo runs. */
     (void)format;
+}
+
+void bsp_exit(int status)
+{
+    /* Real hardware keeps running; ending a demo is a QEMU-only concept. */
+    (void)status;
 }
 
 #endif /* DEMO_BOARD_QEMU */

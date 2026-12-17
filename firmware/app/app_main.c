@@ -195,6 +195,7 @@ static void fusion_thread_entry(ULONG arg)
     }
 
     bsp_log("DEMO: mission end, state=%d\r\n", (int)mission);
+    bsp_exit(0); /* on QEMU this ends the emulator run; on hardware it returns */
     tx_thread_terminate(&fusion_thread);
 }
 
