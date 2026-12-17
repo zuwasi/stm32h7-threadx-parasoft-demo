@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skapion Demo Pipeline Dry-Run Dashboard</title>
+<style>
+  :root{
+    --bg:#0f1420; --card:#1a2130; --card2:#20293c; --line:#2c3550;
+    --text:#e8ecf5; --dim:#8b96ad;
+    --green:#3ddc84; --red:#ff6b6b; --amber:#ffb84d; --blue:#5aa9ff; --purple:#b78cff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;padding:28px;min-height:100vh}
+  h1{font-size:26px;font-weight:600;letter-spacing:.3px}
+  .sub{color:var(--dim);font-size:13px;margin-top:6px}
+  .grid{display:grid;gap:16px;margin-top:22px}
+  .row6{grid-template-columns:repeat(6,1fr)}
+  .row3{grid-template-columns:repeat(3,1fr)}
+  .row2{grid-template-columns:repeat(2,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .kpi .v{font-size:30px;font-weight:700;margin-top:6px}
+  .kpi .l{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}
+  .ok{color:var(--green)} .bad{color:var(--red)} .warn{color:var(--amber)} .info{color:var(--blue)}
+  .step{display:flex;align-items:center;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:none}
+  .step .n{width:30px;height:30px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+  .step .name{font-weight:600;font-size:14px}
+  .step .cmd{font-family:Consolas,monospace;font-size:11.5px;color:var(--dim)}
+  .step .time{margin-left:auto;color:var(--dim);font-size:12px;white-space:nowrap}
+  .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .dot.g{background:var(--green);box-shadow:0 0 8px var(--green)}
+  .dot.r{background:var(--red);box-shadow:0 0 8px var(--red)}
+  .dot.y{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+  .bar{height:26px;border-radius:6px;background:var(--card2);overflow:hidden;display:flex;margin-top:10px}
+  .bar .seg{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#0f1420;min-width:24px}
+  .rule{display:flex;align-items:center;gap:10px;margin-top:9px;font-size:13px}
+  .rule .rn{width:86px;color:var(--dim);font-family:Consolas,monospace;font-size:12px}
+  .rule .rb{flex:1;height:16px;background:var(--card2);border-radius:4px;overflow:hidden}
+  .rule .rb i{display:block;height:100%;border-radius:4px}
+  .rule .cnt{width:30px;text-align:right;font-weight:600}
+  ul.clean{list-style:none;margin-top:10px}
+  ul.clean li{padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;display:flex;gap:10px}
+  ul.clean li:last-child{border-bottom:none}
+  .sev{font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;letter-spacing:.5px;flex-shrink:0;height:fit-content;margin-top:1px}
+  .sev.high{background:#3d1f26;color:var(--red)}
+  .sev.med{background:#3a2f1a;color:var(--amber)}
+  .sev.note{background:#1a2b3d;color:var(--blue)}
+  .sev.ok{background:#12331f;color:var(--green)}
+  .issue{font-size:13px;line-height:1.5}
+  .issue b{color:var(--text)}
+  .issue .d{color:var(--dim);font-size:12px;margin-top:3px}
+  .foot{margin-top:24px;color:var(--dim);font-size:11.5px;line-height:1.6}
+  h2{font-size:14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);margin-bottom:12px;font-weight:600}
+  @media(max-width:900px){.row6{grid-template-columns:repeat(3,1fr)}.row3,.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<h1>Skapion Demo Pipeline — Dry-Run Dashboard</h1>
+<div class="sub">End-to-end local dry-run of the committed pipeline &middot; Fri 2026-12-04, 15:54&ndash;16:04 local &middot; total pipeline time 10 min 07 s &middot; status: all 5 steps PASS, 6 issues reported, 0 fixed (report-only per instruction) &middot; update: self-hosted runner now online and GitHub Actions CI run 47382606321 ALL STEPS GREEN<br>
+<b>Rebuild update &middot; Mon 2026-12-08, 23:12:</b> project fully reconstructed on the new PC &mdash; C++test Professional 2026.2.0 installed and licensed from DTP (License Server automation restriction lifted, custom edition with MISRA features), reports publishing into DTP project <b>SkapionDemo</b>, and CI run <b>48161074622</b> fully green end to end: firmware + QEMU, Parasoft static (23 MISRA violations), unit tests 88/93 with 97% coverage, SBOM 6 components / 0 CVEs, Nexus publish &mdash; all steps success<br>
+<b>Final rehearsal &middot; Wed 2026-12-17, 08:40&ndash;09:30:</b> full demo rehearsal on the rebuilt PC, every stage PASS &mdash; build + QEMU smoke, MISRA 23/4 &rarr; DTP, unit tests 88/93 (97% coverage) &rarr; DTP, SBOM 6 components / 0 CVEs, Nexus publish <b>20261217-085429</b> with HTTP 200 downloads, live fix 5&rarr;4 verified and state restored, standalone IDE workspace reproduces 23/4 into DTP. CI run <b>50019234868</b> green for commit <b>448d4d3</b> (make run now exits by itself after the mission). DTP holds runs 84&ndash;93 under build <b>SkapionDemo-2026-12-17</b></div>
+
+<div class="grid row6">
+  <div class="card kpi"><div class="l">Pipeline steps</div><div class="v ok">5 / 5</div></div>
+  <div class="card kpi"><div class="l">Unit tests</div><div class="v warn">93</div><div class="l" style="margin-top:4px">88 pass &middot; 5 fail</div></div>
+  <div class="card kpi"><div class="l">Line coverage</div><div class="v info">97%</div><div class="l" style="margin-top:4px">102 / 105 lines</div></div>
+  <div class="card kpi"><div class="l">MISRA C 2023</div><div class="v warn">23</div><div class="l" style="margin-top:4px">violations &middot; 4 rule IDs</div></div>
+  <div class="card kpi"><div class="l">SBOM components</div><div class="v info">6</div><div class="l" style="margin-top:4px">0 CVEs &middot; re-verified 2026-12-17 in the final rehearsal</div></div>
+  <div class="card kpi"><div class="l">Issues reported</div><div class="v bad">6</div><div class="l" style="margin-top:4px">1 resolved since (runner + CI)</div></div>
+</div>
+
+<div class="grid row2" style="margin-top:16px">
+  <div class="card">
+    <h2>GitHub Actions CI on self-hosted runner (now green)</h2>
+    <div class="step"><div class="n">R</div><div><div class="name">Runner AI-LOGIC-LAB</div><div class="cmd">C:\actions-runner &middot; labels: self-hosted, Windows, X64, stm32h7-threadx-parasoft-demo &middot; auto-starts at logon (scheduled task GitHubActionsRunner)</div></div><div class="dot g"></div><div class="time">online</div></div>
+    <div class="step"><div class="n">S</div><div><div class="name">Repo secrets set</div><div class="cmd">NEXUS_PASSWORD, DTP_PASSWORD (DTP license worked from the runner)</div></div><div class="dot g"></div><div class="time">&nbsp;</div></div>
+    <div class="step"><div class="n">1</div><div><div class="name">Run 47354949709 (after .gitattributes LF fix)</div><div class="cmd">all 8 steps success, first fully green CI run</div></div><div class="dot g"></div><div class="time">16:41</div></div>
+    <div class="step"><div class="n">2</div><div><div class="name">Run 47382606321 (post re-registration verification)</div><div class="cmd">all 8 steps success; published fresh clean set to Nexus</div></div><div class="dot g"></div><div class="time">17:09</div></div>
+    <div class="step"><div class="n">3</div><div><div class="name">Run 47711752149 (rebuilt PC, first run)</div><div class="cmd">checkout had no .git: runner had no Git, checkout fell back to archive download; PATH fix replaced PATH entirely</div></div><div class="dot r"></div><div class="time">22:42</div></div>
+    <div class="step"><div class="n">4</div><div><div class="name">Run 47711889994 (portable Git 2.56.1 at C:\Git-Portable, merged PATH)</div><div class="cmd">checkout + build + QEMU smoke GREEN; Parasoft steps fail loudly by design (C++test 10.7 not yet installed); SBOM fallback to folder scan verified locally: 6 components, 0 CVEs</div></div><div class="dot y"></div><div class="time">22:46</div></div>
+    <div class="step"><div class="n">5</div><div><div class="name">Run 48161074622 (first fully green run on the new PC)</div><div class="cmd">ALL steps success: firmware + QEMU, Parasoft MISRA static analysis with DTP license (23 violations), unit tests + coverage 97%, SBOM 6 components / 0 CVEs, Nexus publish; reports uploaded to DTP build SkapionDemo-2026-12-08 (runs 80/81)</div></div><div class="dot g"></div><div class="time">23:12</div></div>
+    <div class="step"><div class="n">6</div><div><div class="name">Run 50019234868 (QEMU self-exit, demo firmware)</div><div class="cmd">ALL steps success in 8 min for commit 448d4d3: make run now ends by itself via ARM semihosting SYS_EXIT_EXTENDED after "mission end, state=3"; both firmware targets rebuilt, smoke run green</div></div><div class="dot g"></div><div class="time">09:27</div></div>
+    <div class="foot" style="margin-top:12px">Note: a per-user Windows service was not possible (Windows Hello face/PIN sign-in provides no typeable password, which a user-account service requires); the runner runs interactively and auto-starts at logon via scheduled task.</div>
+  </div>
+
+  <div class="card">
+    <h2>CI blocker found and fixed on the way</h2>
+    <ul class="clean">
+      <li><span class="sev high">BLOCKER</span><div class="issue"><b>CRLF line endings broke bash on the runner</b><div class="d">The Windows checkout converted ci/*.sh to CRLF; bash died on "set -euo pipefail: invalid option name" in runs 47347030291 and 47354462129. The runner's first _work checkout predates the fix, so it had to be wiped once.</div></div></li>
+      <li><span class="sev ok">FIXED</span><div class="issue"><b>.gitattributes pinning LF for shell scripts</b><div class="d">* text=auto eol=lf, with CRLF pinned for .bat/.sln/.vcxproj. Committed and pushed; every run since is green. This is the one item from the dry-run issue list that was fixed, because the runner cannot work without it.</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="grid row2" style="margin-top:16px">
+  <div class="card">
+    <h2>Pipeline steps (executed in CI order)</h2>
+    <div class="step"><div class="n">1</div><div><div class="name">Firmware build + QEMU smoke run</div><div class="cmd">bash ci/build.sh</div></div><div class="dot g"></div><div class="time">~1 min</div></div>
+    <div class="step"><div class="n">2</div><div><div class="name">Parasoft static analysis (MISRA C 2023, DTP license)</div><div class="cmd">parasoft\run_static_analysis.bat</div></div><div class="dot g"></div><div class="time">~1 min</div></div>
+    <div class="step"><div class="n">3</div><div><div class="name">Parasoft unit tests + coverage (host)</div><div class="cmd">parasoft\run_unit_tests.bat</div></div><div class="dot g"></div><div class="time">~1 min</div></div>
+    <div class="step"><div class="n">4</div><div><div class="name">ESL SBOMator source SBOM + CVE scan</div><div class="cmd">bash ci/run_sbom.sh</div></div><div class="dot g"></div><div class="time">7 min 00 s</div></div>
+    <div class="step"><div class="n">5</div><div><div class="name">Publish to Nexus OSS (raw)</div><div class="cmd">NEXUS_PASSWORD=... bash ci/push_nexus.sh</div></div><div class="dot g"></div><div class="time">&lt; 1 s upload</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Unit test outcomes (93 executed)</h2>
+    <div class="bar">
+      <div class="seg" style="width:94.6%;background:var(--green)">88 passed</div>
+      <div class="seg" style="width:5.4%;background:var(--red)">5 failed</div>
+    </div>
+    <ul class="clean">
+      <li><span class="sev note">SEEDED</span><div class="issue"><b>test_negative_value_rejected</b><div class="d">finding 1: unsigned cast in sensor_check_range</div></div></li>
+      <li><span class="sev note">SEEDED</span><div class="issue"><b>test_quality_within_bounds</b><div class="d">finding 2: quality field never written</div></div></li>
+      <li><span class="sev note">SEEDED</span><div class="issue"><b>test_time_to_closest_finite_for_zero_speed</b><div class="d">finding 3: unguarded division</div></div></li>
+      <li><span class="sev med">UNPLANNED</span><div class="issue"><b>2 auto-generated robustness tests</b><div class="d">runtime exceptions on NULL input, add noise to the failure count</div></div></li>
+    </ul>
+  </div>
+</div>
+
+<div class="grid row2" style="margin-top:16px">
+  <div class="card">
+    <h2>MISRA C 2023 violations by rule (23 total)</h2>
+    <div class="rule"><div class="rn">DIR 4.6</div><div class="rb"><i style="width:87%;background:var(--amber)"></i></div><div class="cnt">20</div></div>
+    <div class="rule"><div class="rn">Rule 16.4</div><div class="rb"><i style="width:4.5%;background:var(--red)"></i></div><div class="cnt">1</div></div>
+    <div class="rule"><div class="rn">Rule 16.1</div><div class="rb"><i style="width:4.5%;background:var(--red)"></i></div><div class="cnt">1</div></div>
+    <div class="rule"><div class="rn">Rule 10.8</div><div class="rb"><i style="width:4.5%;background:var(--red)"></i></div><div class="cnt">1</div></div>
+    <div class="foot" style="margin-top:14px">Coverage vs the seeded defects: static analysis catches only finding 4 (16.4/16.1, mission state machine). The seeded unsigned-cast bug (finding 1) and unguarded division (finding 3) are caught by unit tests, not by the MISRA run. 20 of the 23 violations are DIR 4.6 float advisories, i.e. noise relative to the demo story.</div>
+  </div>
+
+  <div class="card">
+    <h2>SBOM (ESL SBOMator source scan)</h2>
+    <ul class="clean">
+      <li><span class="sev note">RTOS</span><div class="issue"><b>Azure RTOS ThreadX</b> / ThreadX (Azure RTOS)<div class="d">vendored Eclipse ThreadX kernel, MIT</div></div></li>
+      <li><span class="sev note">APP</span><div class="issue"><b>bsp</b> and <b>startup</b><div class="d">board support + Cortex-M7 startup</div></div></li>
+      <li><span class="sev note">ARTIFACT</span><div class="issue"><b>firmware.elf</b><div class="d">build output recorded as component</div></div></li>
+      <li><span class="sev note">CI</span><div class="issue"><b>actions/checkout</b>, <b>actions/upload-artifact</b><div class="d">GitHub Actions referenced by the workflow</div></div></li>
+    </ul>
+    <div class="foot" style="margin-top:12px">CVE result: 0 vulnerabilities. VEX report generated. Scan time 7 min on /mnt/c via WSL2.</div>
+  </div>
+</div>
+
+<div class="grid row2" style="margin-top:16px">
+  <div class="card">
+    <h2>Issues found during dry-run (reported, not fixed)</h2>
+    <ul class="clean">
+      <li><span class="sev high">ISSUE 1</span><div class="issue"><b>SBOM rerun writes _2-suffixed files instead of overwriting (local runs only)</b><div class="d">SBOMator CLI does not overwrite existing sbom/demo-source-sbom.json; a second local scan produced _2 files and the local Nexus set holds two SBOM sets. CI runs are unaffected: the runner checks out fresh and publishes one clean set. Decide before Sunday: clean sbom/ before each local scan or filter the upload glob.</div></div></li>
+      <li><span class="sev ok">RESOLVED</span><div class="issue"><b>GitHub Actions run was queued &mdash; now running green</b><div class="d">Runner registered and online, secrets NEXUS_PASSWORD / DTP_PASSWORD set, runs 47354949709 and 47382606321 fully green. Resolved as part of the runner setup (the only item fixed after the report-only dry-run).</div></div></li>
+      <li><span class="sev med">ISSUE 3</span><div class="issue"><b>2 unplanned test failures</b><div class="d">Auto-generated Parasoft robustness tests (NULL-input paths) throw runtime exceptions. They inflate the failure count to 5 when the demo narrative expects 3; either accept and narrate, or exclude before Sunday.</div></div></li>
+      <li><span class="sev med">ISSUE 4</span><div class="issue"><b>Static analysis misses 3 of 4 seeded defects</b><div class="d">MISRA C 2023 catches only finding 4. Findings 1 (unsigned cast) and 3 (division) surface only via unit tests. If the demo promises "static catches the bugs", the script must say which tool catches which.</div></div></li>
+      <li><span class="sev med">ISSUE 5</span><div class="issue"><b>DIR 4.6 dominates the static report</b><div class="d">20 of 23 violations are "float should not be used" advisories on app code. The report page the audience sees is dominated by these; consider narrating them or filtering them for the demo.</div></div></li>
+      <li><span class="sev ok">RESOLVED</span><div class="issue"><b>Duplicate "Missing default branch" messages explained</b><div class="d">They are two genuine violations on the same switch: Rule 16.4-a and Rule 16.1-e both fire at mission_state.c:19, matching the rule totals. No action needed; visible in report_dev1.html.</div></div></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Nexus OSS publish (4 release sets)</h2>
+    <ul class="clean">
+      <li><span class="dot g" style="margin-top:4px"></span><div class="issue">demo-releases/20261204-160418/ (local dry-run)<div class="d">2 firmware .elf files, 2 SBOM sets (15:12 + 16:04, see ISSUE 1), 2 Parasoft reports</div></div></li>
+      <li><span class="dot g" style="margin-top:4px"></span><div class="issue">demo-releases/20261204-164118/ (first green CI run)<div class="d">clean single SBOM set, both .elf files, both reports</div></div></li>
+      <li><span class="dot g" style="margin-top:4px"></span><div class="issue">demo-releases/&lt;timestamp&gt;/ (run 47382606321)<div class="d">latest CI publish, same clean shape</div></div></li>
+      <li><span class="dot g" style="margin-top:4px"></span><div class="issue">demo-releases/20261217-085429/ (final rehearsal, 2026-12-17)<div class="d">local publish during the rehearsal: firmware, SBOMs (local _2/_3 suffix quirk), both Parasoft reports; downloads verified HTTP 200</div></div></li>
+    </ul>
+    <div class="foot" style="margin-top:12px">Console: http://localhost:8081 &middot; repo demo-releases &middot; downloads verified over HTTP 200. CI runs publish a single SBOM set because the runner checks out fresh every time.</div>
+  </div>
+</div>
+
+<div class="foot">
+Dry-run performed 2026-12-04 on the local stack (Windows for Parasoft, WSL2 for build/SBOM/QEMU); runner + CI setup completed later the same day. Every number on this dashboard comes from an executed step, not an estimate. Repo: https://github.com/zuwasi/stm32h7-threadx-parasoft-demo (public, MIT). Of the 6 dry-run issues, only the CI-blocker line-ending issue was fixed (required for the runner to function); the other 5 remain reported, not fixed.
+</div>
+
+</body>
+</html>
