@@ -1,5 +1,17 @@
 /*
+ * Modified by Daniel Liezrowice on 2026-02-11
+ *
+ * File: mission_state.c
+ *
  * Mission state machine for the Skapion demo firmware.
+ * Implements mission_step(), which advances the mission state machine
+ * (IDLE -> TRACKING -> ENGAGED -> SAFE) based on mission events.
+ *
+ * Contents:
+ *   - mission_step(): single entry point; maps the current mission state
+ *     plus a mission event to the next mission state.
+ *
+ * Dependencies: mission_state.h (mission_state_t, mission_event_t).
  *
  * Copyright (c) 2026 ESL (eswlab.com)
  * SPDX-License-Identifier: MIT

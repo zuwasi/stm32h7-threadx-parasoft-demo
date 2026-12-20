@@ -1,0 +1,82 @@
+[DOCUMENT]
+TITLE: Skapion Target-Tracking Board - System Requirements
+
+[REQUIREMENT]
+UID: REQ-001
+TITLE: Sensor Range Rejection
+STATEMENT: >>>
+The system shall reject sensor readings outside the valid range 0..100 and
+flag the originating sensor as degraded.
+<<<
+
+[REQUIREMENT]
+UID: REQ-002
+TITLE: Sensor Quality Flag
+STATEMENT: >>>
+The system shall set the quality flag on a sensor reading only when the
+reading passes validation.
+<<<
+
+[REQUIREMENT]
+UID: REQ-003
+TITLE: Collision Time Finiteness
+STATEMENT: >>>
+The system shall compute the time to closest approach as a finite value
+even when the relative speed is zero.
+<<<
+
+[REQUIREMENT]
+UID: REQ-004
+TITLE: Track Prediction
+STATEMENT: >>>
+The system shall predict the future position of a tracked target from the
+current track state.
+<<<
+
+[REQUIREMENT]
+UID: REQ-005
+TITLE: Threat Classification
+STATEMENT: >>>
+The system shall classify the threat level as LOW, MEDIUM, or HIGH from
+the target distance and speed.
+<<<
+
+[REQUIREMENT]
+UID: REQ-006
+TITLE: Mission State Transitions
+STATEMENT: >>>
+The mission state machine shall progress through IDLE, RUNNING, and
+COMPLETED states on valid mission events.
+<<<
+
+[REQUIREMENT]
+UID: REQ-007
+TITLE: Undefined Event Handling
+STATEMENT: >>>
+The mission state machine shall ignore undefined events without changing
+the mission state.
+<<<
+
+[REQUIREMENT]
+UID: REQ-008
+TITLE: Anomaly Rate Detection
+STATEMENT: >>>
+The system shall detect an implausible rate-of-change jump between
+consecutive sensor readings.
+<<<
+
+[REQUIREMENT]
+UID: REQ-009
+TITLE: Health Aggregation
+STATEMENT: >>>
+The system shall report overall health as healthy only when all sensors
+are healthy.
+<<<
+
+[REQUIREMENT]
+UID: REQ-010
+TITLE: Safe Shutdown
+STATEMENT: >>>
+The system shall terminate the mission and shut down cleanly when the
+mission ends.
+<<<

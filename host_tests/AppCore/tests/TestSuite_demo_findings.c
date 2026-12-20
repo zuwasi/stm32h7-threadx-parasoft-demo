@@ -46,17 +46,22 @@ void TestSuite_demo_findings_tearDown(void) {}
  * so a valid negative reading inside a mixed-sign range wraps and is
  * rejected (expected OK, reported OUT_OF_RANGE).
  */
+/* CPPTEST_TEST_CASE_BEGIN TestSuite_demo_findings_test_negative_value_rejected */
+// @req REQ-001
 void TestSuite_demo_findings_test_negative_value_rejected(void)
 {
     sensor_status_t status = sensor_check_range(-5, -100, 50);
 
     CPPTEST_ASSERT_ENUM_EQUAL(sensor_status_t, SENSOR_OK, status);
 }
+/* CPPTEST_TEST_CASE_END TestSuite_demo_findings_test_negative_value_rejected */
 
 /*
  * DEMO FINDING 2: the track quality field is never written, so it holds
  * uninitialized memory after the first update.
  */
+/* CPPTEST_TEST_CASE_BEGIN TestSuite_demo_findings_test_quality_within_bounds */
+// @req REQ-002
 void TestSuite_demo_findings_test_quality_within_bounds(void)
 {
     track_t track;
@@ -68,39 +73,54 @@ void TestSuite_demo_findings_test_quality_within_bounds(void)
     q = track.quality;
     CPPTEST_ASSERT((q >= 0.0f) && (q <= 1.0f));
 }
+/* CPPTEST_TEST_CASE_END TestSuite_demo_findings_test_quality_within_bounds */
 
 /*
  * DEMO FINDING 3: threat_time_to_closest divides by the closing speed
  * without guarding against zero, producing infinity.
  */
+/* CPPTEST_TEST_CASE_BEGIN TestSuite_demo_findings_test_time_to_closest_finite_for_zero_speed */
+// @req REQ-003
 void TestSuite_demo_findings_test_time_to_closest_finite_for_zero_speed(void)
 {
     float t = threat_time_to_closest(500.0f, 0.0f);
 
     CPPTEST_ASSERT((t > 0.0f) && (t < 1000000.0f));
 }
+/* CPPTEST_TEST_CASE_END TestSuite_demo_findings_test_time_to_closest_finite_for_zero_speed */
 
+/* CPPTEST_TEST_CASE_BEGIN TestSuite_demo_findings_test_range_accepts_valid_value */
+// @req REQ-001
 void TestSuite_demo_findings_test_range_accepts_valid_value(void)
 {
     sensor_status_t status = sensor_check_range(50, 0, 100);
 
     CPPTEST_ASSERT_ENUM_EQUAL(sensor_status_t, SENSOR_OK, status);
 }
+/* CPPTEST_TEST_CASE_END TestSuite_demo_findings_test_range_accepts_valid_value */
 
+/* CPPTEST_TEST_CASE_BEGIN TestSuite_demo_findings_test_range_rejects_above_max */
+// @req REQ-001
 void TestSuite_demo_findings_test_range_rejects_above_max(void)
 {
     sensor_status_t status = sensor_check_range(150, 0, 100);
 
     CPPTEST_ASSERT_ENUM_EQUAL(sensor_status_t, SENSOR_OUT_OF_RANGE, status);
 }
+/* CPPTEST_TEST_CASE_END TestSuite_demo_findings_test_range_rejects_above_max */
 
+/* CPPTEST_TEST_CASE_BEGIN TestSuite_demo_findings_test_rate_detects_jump */
+// @req REQ-008
 void TestSuite_demo_findings_test_rate_detects_jump(void)
 {
     sensor_status_t status = sensor_check_rate(0, 200, 50);
 
     CPPTEST_ASSERT_ENUM_EQUAL(sensor_status_t, SENSOR_OUT_OF_RANGE, status);
 }
+/* CPPTEST_TEST_CASE_END TestSuite_demo_findings_test_rate_detects_jump */
 
+/* CPPTEST_TEST_CASE_BEGIN TestSuite_demo_findings_test_all_healthy_mixed */
+// @req REQ-009
 void TestSuite_demo_findings_test_all_healthy_mixed(void)
 {
     sensor_status_t statuses[2];
@@ -113,7 +133,10 @@ void TestSuite_demo_findings_test_all_healthy_mixed(void)
 
     CPPTEST_ASSERT_ENUM_EQUAL(sensor_status_t, SENSOR_OUT_OF_RANGE, result);
 }
+/* CPPTEST_TEST_CASE_END TestSuite_demo_findings_test_all_healthy_mixed */
 
+/* CPPTEST_TEST_CASE_BEGIN TestSuite_demo_findings_test_predict_valid_track */
+// @req REQ-004
 void TestSuite_demo_findings_test_predict_valid_track(void)
 {
     track_t track;
@@ -130,7 +153,10 @@ void TestSuite_demo_findings_test_predict_valid_track(void)
     CPPTEST_ASSERT_DOUBLES_EQUAL(10.0, (double)px, 0.001);
     CPPTEST_ASSERT_DOUBLES_EQUAL(20.0, (double)py, 0.001);
 }
+/* CPPTEST_TEST_CASE_END TestSuite_demo_findings_test_predict_valid_track */
 
+/* CPPTEST_TEST_CASE_BEGIN TestSuite_demo_findings_test_threat_levels */
+// @req REQ-005
 void TestSuite_demo_findings_test_threat_levels(void)
 {
     CPPTEST_ASSERT_ENUM_EQUAL(threat_level_t, THREAT_ALERT,
@@ -144,7 +170,10 @@ void TestSuite_demo_findings_test_threat_levels(void)
     CPPTEST_ASSERT_ENUM_EQUAL(threat_level_t, THREAT_NONE,
                               threat_evaluate(300.0f, 60.0f, 0U));
 }
+/* CPPTEST_TEST_CASE_END TestSuite_demo_findings_test_threat_levels */
 
+/* CPPTEST_TEST_CASE_BEGIN TestSuite_demo_findings_test_mission_happy_path */
+// @req REQ-006
 void TestSuite_demo_findings_test_mission_happy_path(void)
 {
     mission_state_t state = MISSION_IDLE;
@@ -161,14 +190,18 @@ void TestSuite_demo_findings_test_mission_happy_path(void)
     state = mission_step(state, MISSION_EVENT_RESET);
     CPPTEST_ASSERT_ENUM_EQUAL(mission_state_t, MISSION_IDLE, state);
 }
+/* CPPTEST_TEST_CASE_END TestSuite_demo_findings_test_mission_happy_path */
 
 /*
  * Documents MISRA C 2023 Rule 16.4 (missing default clause): an unknown
  * event value must not change the mission state.
  */
+/* CPPTEST_TEST_CASE_BEGIN TestSuite_demo_findings_test_mission_unknown_event_stays */
+// @req REQ-007
 void TestSuite_demo_findings_test_mission_unknown_event_stays(void)
 {
     mission_state_t state = mission_step(MISSION_IDLE, (mission_event_t)99);
 
     CPPTEST_ASSERT_ENUM_EQUAL(mission_state_t, MISSION_IDLE, state);
 }
+/* CPPTEST_TEST_CASE_END TestSuite_demo_findings_test_mission_unknown_event_stays */

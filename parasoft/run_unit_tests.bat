@@ -40,6 +40,8 @@ cd /d "%ROOT%"
 >> parasoft\local.settings.properties echo dtp.user=skapion-demo
 >> parasoft\local.settings.properties echo dtp.password=%DTP_PW%
 >> parasoft\local.settings.properties echo dtp.project=SkapionDemo
+>> parasoft\local.settings.properties echo report.associations=true
+>> parasoft\local.settings.properties echo report.location.tags=true
 
 %CPPTEST% ^
   -config "builtin://Run Unit Tests" ^
